@@ -1,0 +1,32 @@
+# Uso único: arma los instaladores desde carga/ (partes < 100 MB) y los publica en Releases.
+name: Publicar instaladores
+on:
+  push:
+    branches: [claude/gifted-edison-99el8p]
+    paths: [carga/**]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar y verificar
+        run: |
+          mkdir salida
+          cat carga/DalmatianCount.MYR.Setup.0.1.0.exe.part* > salida/DalmatianCount.MYR.Setup.0.1.0.exe
+          cat carga/MR_SMARTPARKING_Setup_0.5.0.exe.part* > salida/MR_SMARTPARKING_Setup_0.5.0.exe
+          cd salida && sha256sum -c ../carga/SHA256SUMS
+      - name: Publicar en Releases
+        run: |
+          publicar() { # tag titulo archivo notas
+            gh release view "$1" >/dev/null 2>&1 || gh release create "$1" --target main --title "$2" --notes "$4"
+            gh release upload "$1" "salida/$3" --clobber
+          }
+          publicar dalmatiancount-v0.1.0 "DalmatianCount MYR 0.1.0" DalmatianCount.MYR.Setup.0.1.0.exe \
+            "Instalador para Windows de DalmatianCount MYR 0.1.0. Al abrirlo por primera vez muestra el ID del equipo para pedir la licencia. SHA-256: $(grep DalmatianCount carga/SHA256SUMS | cut -d' ' -f1)"
+          publicar smartparking-v0.5.0 "MR SmartParking 0.5.0" MR_SMARTPARKING_Setup_0.5.0.exe \
+            "Instalador para Windows de MR SmartParking 0.5.0. Al abrirlo por primera vez muestra el Machine ID para pedir la licencia. SHA-256: $(grep SMARTPARKING carga/SHA256SUMS | cut -d' ' -f1)"
+          gh release list
