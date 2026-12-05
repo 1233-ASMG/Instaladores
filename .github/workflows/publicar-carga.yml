@@ -1,4 +1,6 @@
-# Uso único: arma los instaladores desde carga/ (partes < 100 MB) y los publica en Releases.
+# Publica en Releases los instaladores subidos partidos en carga/ (GitHub no acepta archivos
+# de más de 100 MB en git). Arma cada .exe, verifica SHA256SUMS y crea el Release
+# <programa>-v<versión> según el nombre del archivo.
 name: Publicar instaladores
 on:
   push:
@@ -16,17 +18,25 @@ jobs:
       - name: Armar y verificar
         run: |
           mkdir salida
-          cat carga/DalmatianCount.MYR.Setup.0.1.0.exe.part* > salida/DalmatianCount.MYR.Setup.0.1.0.exe
-          cat carga/MR_SMARTPARKING_Setup_0.5.0.exe.part* > salida/MR_SMARTPARKING_Setup_0.5.0.exe
+          for base in $(ls carga/*.part* | sed 's/\.part[0-9]*$//' | sort -u); do
+            cat "$base".part* > "salida/$(basename "$base")"
+          done
+          ls -la salida
           cd salida && sha256sum -c ../carga/SHA256SUMS
       - name: Publicar en Releases
         run: |
-          publicar() { # tag titulo archivo notas
-            gh release view "$1" >/dev/null 2>&1 || gh release create "$1" --target main --title "$2" --notes "$4"
-            gh release upload "$1" "salida/$3" --clobber
-          }
-          publicar dalmatiancount-v0.1.0 "DalmatianCount MYR 0.1.0" DalmatianCount.MYR.Setup.0.1.0.exe \
-            "Instalador para Windows de DalmatianCount MYR 0.1.0. Al abrirlo por primera vez muestra el ID del equipo para pedir la licencia. SHA-256: $(grep DalmatianCount carga/SHA256SUMS | cut -d' ' -f1)"
-          publicar smartparking-v0.5.0 "MR SmartParking 0.5.0" MR_SMARTPARKING_Setup_0.5.0.exe \
-            "Instalador para Windows de MR SmartParking 0.5.0. Al abrirlo por primera vez muestra el Machine ID para pedir la licencia. SHA-256: $(grep SMARTPARKING carga/SHA256SUMS | cut -d' ' -f1)"
-          gh release list
+          for archivo in salida/*.exe; do
+            nombre=$(basename "$archivo")
+            version=$(echo "$nombre" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | tail -1)
+            suma=$(grep " $nombre\$" carga/SHA256SUMS | cut -d' ' -f1)
+            case "$nombre" in
+              DalmatianCount*) tag="dalmatiancount-v$version"; titulo="DalmatianCount MYR $version"; id="el ID del equipo";;
+              MR_SMARTPARKING*) tag="smartparking-v$version"; titulo="MR SmartParking $version"; id="el Machine ID";;
+              *) echo "No sé a qué programa pertenece $nombre"; exit 1;;
+            esac
+            notas="Instalador para Windows de $titulo. Al abrirlo por primera vez muestra $id para pedir la licencia; el código de activación se pega en el mismo programa. SHA-256: $suma"
+            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target main --title "$titulo" --notes "$notas"
+            gh release upload "$tag" "$archivo" --clobber
+            gh release edit "$tag" --notes "$notas"
+            echo "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$nombre"
+          done
