@@ -5,8 +5,8 @@ Este repositorio solo guarda los instaladores; el código de cada programa vive 
 
 | Programa | Última versión | Descarga directa |
 |---|---|---|
-| DalmatianCount MYR (contabilidad) | 0.1.1 | [DalmatianCount.MYR.Setup.0.1.1.exe](https://github.com/1233-ASMG/Instaladores/releases/download/dalmatiancount-v0.1.1/DalmatianCount.MYR.Setup.0.1.1.exe) |
-| MR SmartParking (parqueaderos) | 0.5.1 | [MR_SMARTPARKING_Setup_0.5.1.exe](https://github.com/1233-ASMG/Instaladores/releases/download/smartparking-v0.5.1/MR_SMARTPARKING_Setup_0.5.1.exe) |
+| DalmatianCount MYR (contabilidad) | 0.1.2 | [DalmatianCount.MYR.Setup.0.1.2.exe](https://github.com/1233-ASMG/Instaladores/releases/download/dalmatiancount-v0.1.2/DalmatianCount.MYR.Setup.0.1.2.exe) |
+| MR SmartParking (parqueaderos) | 0.5.2 | [MR_SMARTPARKING_Setup_0.5.2.exe](https://github.com/1233-ASMG/Instaladores/releases/download/smartparking-v0.5.2/MR_SMARTPARKING_Setup_0.5.2.exe) |
 
 Todas las versiones están en la pestaña **Releases**. Cada release se llama `<programa>-v<versión>`.
 
@@ -22,8 +22,8 @@ La licencia queda atada al equipo: la de un computador no sirve en otro.
 ## Verificar la descarga (SHA-256)
 
 ```
-c7b55be9318c983e403ac1be92ff5355224ba6c161c9be07639eb99fc535c90e  DalmatianCount.MYR.Setup.0.1.1.exe
-3b1a34b6391d6b08809de64507bf66e1d56babd0d703b55c39b1e534b6838a50  MR_SMARTPARKING_Setup_0.5.1.exe
+21f5d8f410d2eb0d88e85f8e7bd50aa2c5bcb15dfd927ffc38cac5c75bda458b  DalmatianCount.MYR.Setup.0.1.2.exe
+3ff76e2a1636333eb8118b2544582c040e5061f6964f93be8167261363d6ac5e  MR_SMARTPARKING_Setup_0.5.2.exe
 ```
 
 En Windows (PowerShell): `Get-FileHash .\archivo.exe -Algorithm SHA256`.
